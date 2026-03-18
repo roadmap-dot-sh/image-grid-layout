@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CSS Grid Image Layout - Responsive</title>
+    <style>
+      :root {
+        --gap: 18px;
+        --bg: #f6f6f6;
+        --card-radius: 6px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial;
+        background: var(--bg);
+        color: #222;
+      }
+
+      .wrap {
+        max-width: 1200px;
+        margin: 28px auto;
+        padding: 16px;
+      }
+
+      h1 {
+        margin: 0 0 14px 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #111;
+      }
+
+      p.lead {
+        margin: 0 0 22px 0;
+        color: #444;
+        font-size: 14px;
+      }
+
+      /* Grid container */
+      .gallery {
+        display: grid;
+        gap: var(--gap);
+        /* Desktop default: 3 columns */
+        grid-template-columns: 1fr 420px 1fr;
+        grid-auto-rows: 200px;
+        align-items: stretch;
+      }
+
+      /* Place the items according to the mockup:
+       item1: tall left column (foggy beach) -> span 3 rows
+       item2: top center (food) -> 1 row
+       item3: top right (apartments) -> span 2 rows
+       item4: center middle (door) -> spans 2 rows vertically
+       item5: bottom left (living room) -> 1 row
+       item6: bottom right (beach from hill) -> 1 row
+    */
+      .item {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--card-radius);
+        background: #ddd;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+      }
+
+      .item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s ease;
+      }
+
+      .item:hover img {
+        transform: scale(1.03);
+      }
+
+      /* Grid placements (desktop) */
+      .i1 {
+        grid-column: 1 / 2;
+        grid-row: 1 / 4;
+      } /* left tall */
+      .i2 {
+        grid-column: 2 / 3;
+        grid-row: 1 / 2;
+      } /* center top */
+      .i3 {
+        grid-column: 3 / 4;
+        grid-row: 1 / 3;
+      } /* right tall-ish */
+      .i4 {
+        grid-column: 2 / 3;
+        grid-row: 2 / 4;
+      } /* center middle tall */
+      .i5 {
+        grid-column: 1 / 2;
+        /* grid-row: 4 / 5; */
+      } /* bottom left */
+      .i6 {
+        grid-column: 3 / 4;
+        grid-row: 3 / 4;
+      } /* bottom right */
+
+      /* Make rows automatically size better on desktop by using minmax */
+      @media (min-width: 1100px) {
+        .gallery {
+          grid-auto-rows: minmax(160px, 1fr);
+        }
+        /* Slightly tweak heights: make left column larger by increasing row count height */
+        .i1 {
+          grid-row: 1 / 3;
+        } /* keeps tall */
+        .i4 {
+          grid-row: 2 / 4;
+        }
+      }
+
+      /* Tablet: 2 columns — stack some items differently */
+      @media (max-width: 1099px) and (min-width: 650px) {
+        .gallery {
+          grid-template-columns: 1fr 1fr;
+          grid-auto-rows: 200px;
+        }
+        /* Reposition items for two-column layout */
+        .i1 {
+          grid-column: 1 / 2;
+          grid-row: 1 / 3;
+        } /* left tall */
+        .i2 {
+          grid-column: 2 / 3;
+          grid-row: 1 / 2;
+        }
+        .i3 {
+          grid-column: 2 / 3;
+          grid-row: 2 / 3;
+        }
+        .i4 {
+          grid-column: 1 / 2;
+          grid-row: 3 / 4;
+        }
+        .i5 {
+          grid-column: 1 / 2;
+          grid-row: 4 / 5;
+        }
+        .i6 {
+          grid-column: 2 / 3;
+          grid-row: 3 / 5;
+        } /* span two rows on right */
+      }
+
+      /* Mobile: single-column stacked */
+      @media (max-width: 649px) {
+        .wrap {
+          padding: 12px;
+        }
+        .gallery {
+          grid-template-columns: 1fr;
+          grid-auto-rows: auto;
+        }
+        .item {
+          height: 320px;
+        } /* consistent preview height; images will crop */
+        /* order items in a visually pleasing stack */
+        .i1 {
+          grid-column: 1 / 2;
+          grid-row: 1;
+        }
+        .i2 {
+          grid-column: 1 / 2;
+          grid-row: 2;
+        }
+        .i3 {
+          grid-column: 1 / 2;
+          grid-row: 3;
+        }
+        .i4 {
+          grid-column: 1 / 2;
+          grid-row: 4;
+        }
+        .i5 {
+          grid-column: 1 / 2;
+          grid-row: 5;
+        }
+        .i6 {
+          grid-column: 1 / 2;
+          grid-row: 6;
+        }
+      }
+
+      /* Small aesthetics for captions (optional) */
+      .caption {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        padding: 6px 8px;
+        background: rgba(0, 0, 0, 0.45);
+        color: #fff;
+        font-size: 12px;
+        border-radius: 4px;
+        backdrop-filter: blur(4px);
+      }
+
+      /* Make images accessible: hide decorative text if desired */
+      .sr-only {
+        position: absolute !important;
+        height: 1px;
+        width: 1px;
+        overflow: hidden;
+        clip: rect(1px, 1px, 1px, 1px);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Responsive CSS Grid — 6 image layout</h1>
+      <p class="lead">
+        A practice layout using CSS Grid. Replace the src attributes below with
+        your own images.
+      </p>
+
+      <div class="gallery" role="list">
+        <!-- item 1: foggy beach (left tall) -->
+        <figure class="item i1" role="listitem">
+          <img
+            src="images/foggy-beach.png"
+            alt="Foggy beach with large rock formation" />
+          <figcaption class="sr-only">Foggy beach with rock</figcaption>
+        </figure>
+
+        <!-- item 2: table with food (top center) -->
+        <figure class="item i2" role="listitem">
+          <img
+            src="images/table-food.png"
+            alt="Table topped with plates and bowls of food" />
+          <figcaption class="sr-only">Table with food</figcaption>
+        </figure>
+
+        <!-- item 3: row of apartments (right tall) -->
+        <figure class="item i3" role="listitem">
+          <img
+            src="images/apartments.png"
+            alt="Row of white apartment buildings next to a street" />
+          <figcaption class="sr-only">Apartment buildings</figcaption>
+        </figure>
+
+        <!-- item 4: building with red door (center tall) -->
+        <figure class="item i4" role="listitem">
+          <img
+            src="images/red-door.png"
+            alt="Building with a red door and a tree in front" />
+          <figcaption class="sr-only">Building with red door</figcaption>
+        </figure>
+
+        <!-- item 5: living room (bottom left) -->
+        <figure class="item i5" role="listitem">
+          <img
+            src="images/living-room.png"
+            alt="A living room with a white couch and a round window" />
+          <figcaption class="sr-only">Living room with white couch</figcaption>
+        </figure>
+
+        <!-- item 6: beach from hill (bottom right) -->
+        <figure class="item i6" role="listitem">
+          <img
+            src="images/beach-hill.png"
+            alt="View of a beach from the top of a hill" />
+          <figcaption class="sr-only">Beach from hill</figcaption>
+        </figure>
+      </div>
+    </div>
+  </body>
+</html>
